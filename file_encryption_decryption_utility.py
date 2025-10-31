@@ -1,102 +1,87 @@
-# -----------------------------------------------------
-# File: file_encryption_decryption_utility.py
-# Author: Labhesh Shrimali
-# Project: File Encryption and Decryption Utility
-# Subject: Operating System Project
-# -----------------------------------------------------
+# -----------------------------------------------------------
+# Project Title : File Encryption and Decryption Utility (GUI)
+# Subject       : Operating System Project
+# Developed by  : Labhesh Shrimali,Akhil Shah,Raj patel | PDEU
+# -----------------------------------------------------------
 
 import os
+from tkinter import Tk, Label, Button, filedialog, messagebox
 from cryptography.fernet import Fernet
 
-# ---------- Step 1: Generate and Save Key ----------
+# ---------- Function to Generate Key ----------
 def generate_key():
-    """Generate a new encryption key and save it to a file."""
     key = Fernet.generate_key()
     with open("secret.key", "wb") as key_file:
         key_file.write(key)
-    print("\n✅ Encryption key generated and saved as 'secret.key'.")
+    messagebox.showinfo("Key Generated", "Encryption key saved as 'secret.key'")
 
-# ---------- Step 2: Load Existing Key ----------
+# ---------- Function to Load Key ----------
 def load_key():
-    """Load the existing encryption key."""
     if not os.path.exists("secret.key"):
-        print("⚠️ No key found! Please generate a key first.")
+        messagebox.showwarning("Warning", "No key file found. Please generate key first.")
         return None
     with open("secret.key", "rb") as key_file:
         return key_file.read()
 
-# ---------- Step 3: Encrypt a File ----------
+# ---------- Function to Encrypt File ----------
 def encrypt_file():
-    """Encrypt a file provided by the user."""
     key = load_key()
     if key is None:
         return
-    filename = input("Enter the filename to encrypt (with extension): ").strip()
-    if not os.path.exists(filename):
-        print("❌ File not found!")
+    file_path = filedialog.askopenfilename(title="Select file to encrypt")
+    if not file_path:
         return
 
     fernet = Fernet(key)
-    with open(filename, "rb") as file:
-        original_data = file.read()
+    with open(file_path, "rb") as file:
+        data = file.read()
 
-    encrypted_data = fernet.encrypt(original_data)
-    with open(filename, "wb") as encrypted_file:
-        encrypted_file.write(encrypted_data)
+    encrypted_data = fernet.encrypt(data)
+    with open(file_path, "wb") as file:
+        file.write(encrypted_data)
 
-    print(f"🔒 File '{filename}' encrypted successfully.")
+    messagebox.showinfo("Success", "File encrypted successfully!")
 
-# ---------- Step 4: Decrypt a File ----------
+# ---------- Function to Decrypt File ----------
 def decrypt_file():
-    """Decrypt a file provided by the user."""
     key = load_key()
     if key is None:
         return
-    filename = input("Enter the filename to decrypt (with extension): ").strip()
-    if not os.path.exists(filename):
-        print("❌ File not found!")
+    file_path = filedialog.askopenfilename(title="Select file to decrypt")
+    if not file_path:
         return
 
     fernet = Fernet(key)
-    with open(filename, "rb") as encrypted_file:
-        encrypted_data = encrypted_file.read()
+    with open(file_path, "rb") as file:
+        encrypted_data = file.read()
 
     try:
         decrypted_data = fernet.decrypt(encrypted_data)
     except Exception:
-        print("❌ Decryption failed! Wrong key or corrupted file.")
+        messagebox.showerror("Error", "Decryption failed! Wrong key or damaged file.")
         return
 
-    with open(filename, "wb") as decrypted_file:
-        decrypted_file.write(decrypted_data)
+    with open(file_path, "wb") as file:
+        file.write(decrypted_data)
 
-    print(f"🔓 File '{filename}' decrypted successfully.")
+    messagebox.showinfo("Success", "File decrypted successfully!")
 
-# ---------- Step 5: Menu ----------
+# ---------- Main GUI ----------
 def main():
-    while True:
-        print("\n📂 FILE ENCRYPTION & DECRYPTION UTILITY")
-        print("--------------------------------------")
-        print("1. Generate Key")
-        print("2. Encrypt File")
-        print("3. Decrypt File")
-        print("4. Exit")
+    root = Tk()
+    root.title("File Encryption & Decryption Utility")
+    root.geometry("420x280")
+    root.config(bg="#222")
 
-        choice = input("Enter your choice (1-4): ").strip()
+    Label(root, text="File Encryption & Decryption", font=("Segoe UI", 14, "bold"), fg="white", bg="#222").pack(pady=15)
+    Button(root, text="Generate Key", command=generate_key, width=25, height=2, bg="#28a745", fg="white").pack(pady=6)
+    Button(root, text="Encrypt File", command=encrypt_file, width=25, height=2, bg="#007bff", fg="white").pack(pady=6)
+    Button(root, text="Decrypt File", command=decrypt_file, width=25, height=2, bg="#ffc107", fg="black").pack(pady=6)
+    Button(root, text="Exit", command=root.destroy, width=25, height=2, bg="#dc3545", fg="white").pack(pady=10)
 
-        if choice == "1":
-            generate_key()
-        elif choice == "2":
-            encrypt_file()
-        elif choice == "3":
-            decrypt_file()
-        elif choice == "4":
-            print("👋 Exiting program...")
-            break
-        else:
-            print("⚠️ Invalid choice! Please try again.")
+    Label(root, text="Developed by 23BIT107,23BIT114,23BIT116 | PDEU", font=("Segoe UI", 9), fg="gray", bg="#222").pack(side="bottom", pady=8)
 
-# ---------- Run Program ----------
+    root.mainloop()
+
 if __name__ == "__main__":
-    print("✅ Program started successfully!")
     main()
